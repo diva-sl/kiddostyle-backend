@@ -1,0 +1,7 @@
+.env
+.env.*
+*.exe
+bin/
+dist/
+.vscode/
+.idea/
