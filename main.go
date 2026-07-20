@@ -39,10 +39,8 @@ func main() {
 	// Setup CORS with dynamic origin matching for credentials
 	app.Use(cors.New(cors.Config{
 		AllowOriginsFunc: func(origin string) bool {
-			return origin == "https://admin.kiddostyle.gcvdanta.com" ||
-				origin == "https://kiddostyle.gcvdanta.com" ||
-				origin == "http://localhost:3000" ||
-				origin == "http://localhost:5173"
+			// Dynamically reflects requesting origin (http://localhost:5173, https://admin.kiddostyle.gcvdanta.com, etc.)
+			return true
 		},
 		AllowHeaders:     "Origin, Content-Type, Accept, Authorization",
 		AllowMethods:     "GET, POST, PUT, DELETE, OPTIONS",
