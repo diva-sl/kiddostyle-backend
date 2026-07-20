@@ -38,7 +38,7 @@ func main() {
 
 	// Setup CORS
 	app.Use(cors.New(cors.Config{
-		AllowOrigins:     "http://localhost:3000,http://localhost:5173", // Next.js and Vite default ports
+		AllowOrigins:     "https://admin.kiddostyle.gcvdanta.com,https://kiddostyle.gcvdanta.com,http://localhost:3000,http://localhost:5173",
 		AllowHeaders:     "Origin, Content-Type, Accept, Authorization",
 		AllowMethods:     "GET, POST, PUT, DELETE, OPTIONS",
 		AllowCredentials: true,
