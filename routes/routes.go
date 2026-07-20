@@ -119,4 +119,12 @@ func SetupRoutes(app *fiber.App) {
 	customerTrail.Get("/", controllers.GetCustomerTrailImages)
 	customerTrail.Post("/", controllers.UpdateCustomerTrailImage)
 	customerTrail.Delete("/:slot", controllers.DeleteCustomerTrailImage)
+
+
+		// Products CRUD (Admin, Manager, and Seller write permissions)
+	protected.Get("/products", controllers.GetProducts)
+	protected.Get("/products/:id", controllers.GetProduct)
+	protected.Post("/products", middleware.RestrictTo("admin", "seller", "manager"), controllers.CreateProduct)
+	protected.Put("/products/:id", middleware.RestrictTo("admin", "seller", "manager"), controllers.UpdateProduct)
+	protected.Delete("/products/:id", middleware.RestrictTo("admin"), controllers.DeleteProduct)
 }

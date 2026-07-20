@@ -218,7 +218,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 	})
 }
 
-// UpdateUserProfile updates the logged-in user profile details
+// UpdateUserProfile updates logged-in user profile & payout method
 func UpdateUserProfile(c *fiber.Ctx) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -230,8 +230,9 @@ func UpdateUserProfile(c *fiber.Ctx) error {
 	}
 
 	var body struct {
-		Name       string `json:"name"`
-		ProfilePic string `json:"profilePic"`
+		Name         string              `json:"name"`
+		ProfilePic   string              `json:"profilePic"`
+		PayoutMethod *models.PayoutMethod `json:"payoutMethod"`
 	}
 
 	if err := c.BodyParser(&body); err != nil {
@@ -240,15 +241,17 @@ func UpdateUserProfile(c *fiber.Ctx) error {
 
 	userCol := config.GetCollection(config.DB, "users")
 
-	update := bson.M{
-		"$set": bson.M{
-			"name":       body.Name,
-			"profilePic": body.ProfilePic,
-			"updatedAt":  time.Now(),
-		},
+	setFields := bson.M{
+		"name":       body.Name,
+		"profilePic": body.ProfilePic,
+		"updatedAt":  time.Now(),
 	}
 
-	_, err = userCol.UpdateOne(ctx, bson.M{"_id": objID}, update)
+	if body.PayoutMethod != nil {
+		setFields["payoutMethod"] = body.PayoutMethod
+	}
+
+	_, err = userCol.UpdateOne(ctx, bson.M{"_id": objID}, bson.M{"$set": setFields})
 	if err != nil {
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to update profile"})
 	}

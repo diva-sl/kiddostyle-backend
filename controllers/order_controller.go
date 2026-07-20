@@ -13,19 +13,35 @@ import (
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
+// GetOrders returns orders with optional sellerId filter
 func GetOrders(c *fiber.Ctx) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	orderCollection := config.GetCollection(config.DB, "orders")
-	cursor, err := orderCollection.Find(ctx, bson.M{})
+	orderCol := config.GetCollection(config.DB, "orders")
+	filter := bson.M{}
+
+	sellerIDParam := c.Query("sellerId")
+	if sellerIDParam != "" {
+		if sObjID, err := primitive.ObjectIDFromHex(sellerIDParam); err == nil {
+			filter["$or"] = []bson.M{
+				{"sellerId": sObjID},
+				{"items.sellerId": sObjID},
+			}
+		}
+	}
+
+	cursor, err := orderCol.Find(ctx, filter)
 	if err != nil {
-		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to fetch orders"})
 	}
 	defer cursor.Close(ctx)
 
-	var orders []models.Order = make([]models.Order, 0)
-	cursor.All(ctx, &orders)
+	var orders []models.Order
+	if err := cursor.All(ctx, &orders); err != nil {
+		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to decode orders"})
+	}
+
 	return c.Status(http.StatusOK).JSON(orders)
 }
 

@@ -13,38 +13,36 @@ import (
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
-// GetProducts returns a list of all products in the database
+// GetProducts fetches products catalog with optional sellerId filter
 func GetProducts(c *fiber.Ctx) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	productCollection := config.GetCollection(config.DB, "products")
-	
-	// Optional Query Filters (e.g., category, search)
+	productCol := config.GetCollection(config.DB, "products")
 	filter := bson.M{}
-	category := c.Query("category")
-	search := c.Query("search")
 
-	if category != "" {
-		filter["category"] = category
-	}
-	if search != "" {
-		filter["name"] = bson.M{"$regex": search, "$options": "i"} // Case-insensitive text search
+	// Filter by sellerId if provided in query string
+	sellerIDParam := c.Query("sellerId")
+	if sellerIDParam != "" {
+		if sObjID, err := primitive.ObjectIDFromHex(sellerIDParam); err == nil {
+			filter["sellerId"] = sObjID
+		}
 	}
 
-	cursor, err := productCollection.Find(ctx, filter)
+	categoryParam := c.Query("category")
+	if categoryParam != "" {
+		filter["category"] = categoryParam
+	}
+
+	cursor, err := productCol.Find(ctx, filter)
 	if err != nil {
-		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
-			"error": "Failed to fetch products from database",
-		})
+		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to fetch products"})
 	}
 	defer cursor.Close(ctx)
 
-	var products []models.Product = make([]models.Product, 0)
+	var products []models.Product
 	if err := cursor.All(ctx, &products); err != nil {
-		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
-			"error": "Error processing database cursor",
-		})
+		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to decode products"})
 	}
 
 	return c.Status(http.StatusOK).JSON(products)
