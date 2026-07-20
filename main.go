@@ -36,9 +36,14 @@ func main() {
 	app.Use(logger.New())  // Request logger
 	app.Use(recover.New()) // Recover from panics
 
-	// Setup CORS
+	// Setup CORS with dynamic origin matching for credentials
 	app.Use(cors.New(cors.Config{
-		AllowOrigins:     "https://admin.kiddostyle.gcvdanta.com,https://kiddostyle.gcvdanta.com,http://localhost:3000,http://localhost:5173",
+		AllowOriginsFunc: func(origin string) bool {
+			return origin == "https://admin.kiddostyle.gcvdanta.com" ||
+				origin == "https://kiddostyle.gcvdanta.com" ||
+				origin == "http://localhost:3000" ||
+				origin == "http://localhost:5173"
+		},
 		AllowHeaders:     "Origin, Content-Type, Accept, Authorization",
 		AllowMethods:     "GET, POST, PUT, DELETE, OPTIONS",
 		AllowCredentials: true,
