@@ -36,9 +36,11 @@ func main() {
 	app.Use(logger.New())  // Request logger
 	app.Use(recover.New()) // Recover from panics
 
-	// Setup CORS (Allows both local dev and production domains)
+	// Setup CORS (Reflects request origin dynamically for local & production)
 	app.Use(cors.New(cors.Config{
-		AllowOrigins: "*",
+		AllowOriginsFunc: func(origin string) bool {
+			return true
+		},
 		AllowHeaders: "Origin, Content-Type, Accept, Authorization, X-Requested-With",
 		AllowMethods: "GET, POST, PUT, DELETE, OPTIONS",
 	}))
