@@ -36,13 +36,13 @@ func main() {
 	app.Use(logger.New())  // Request logger
 	app.Use(recover.New()) // Recover from panics
 
-	// Setup CORS (Reflects request origin dynamically for local & production)
+	// Setup CORS for both Local Development and Production
 	app.Use(cors.New(cors.Config{
-		AllowOriginsFunc: func(origin string) bool {
-			return true
-		},
-		AllowHeaders: "Origin, Content-Type, Accept, Authorization, X-Requested-With",
-		AllowMethods: "GET, POST, PUT, DELETE, OPTIONS",
+		AllowOrigins:     "*",
+		AllowHeaders:     "Origin, Content-Type, Accept, Authorization, X-Requested-With",
+		AllowMethods:     "GET, POST, PUT, DELETE, PATCH, OPTIONS",
+		ExposeHeaders:    "Content-Length, Content-Type",
+		AllowCredentials: false,
 	}))
 
 	// 5. Setup Routes
@@ -51,7 +51,7 @@ func main() {
 	// 6. Listen and Serve
 	port := os.Getenv("PORT")
 	if port == "" {
-		port = "8080"
+		port = "8081"
 	}
 
 	log.Printf("Server is starting on port %s...", port)
