@@ -51,7 +51,7 @@ func main() {
 	// 6. Listen and Serve
 	port := os.Getenv("PORT")
 	if port == "" {
-		port = "8081"
+		port = "5000"
 	}
 
 	log.Printf("Server is starting on port %s...", port)
